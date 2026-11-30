@@ -80,6 +80,10 @@ export default function SPEPage() {
     propension: [],
     opcionesFiltros: undefined,
   };
+  // Sin filtro de año la variación es del último semestre con datos contra el anterior.
+  const textoComparacion = datos.periodoComparado
+    ? `Sem ${datos.periodoComparado.semester} · ${datos.periodoComparado.year} vs. anterior`
+    : 'vs. anterior';
   const propensionSi = datos.propension.find((item) => item.name === 'Sí')?.value || 0;
   const cargando = !dashboard && !errorDashboard;
   // Sin encuestas aprobadas (en general o con los filtros elegidos): no se muestran
@@ -148,7 +152,7 @@ export default function SPEPage() {
           <>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               <StatCard label="Empresas encuestadas" value={datos.totalEmpresas} detail="Respuestas aprobadas" icon={<Users size={19} />} />
-              <StatCard label="ICE promedio" value={Number.isFinite(datos.indices.ice) ? `${datos.indices.ice} pts` : "-"} detail="Índice de competitividad exportadora" icon={<Gauge size={19} />} variation={variacion(datos.indices.ice, datos.indicesAnterior.ice)} />
+              <StatCard label="ICE promedio" value={Number.isFinite(datos.indices.ice) ? `${datos.indices.ice} pts` : "-"} detail="Índice de competitividad exportadora" icon={<Gauge size={19} />} variation={variacion(datos.indicesActual?.ice ?? datos.indices.ice, datos.indicesAnterior.ice)} />
               <StatCard label="Propensión a invertir" value={`${propensionSi}% Sí`} detail="En los próximos 12 meses" icon={<TrendingUp size={19} />} />
               <StatCard label="Período actual" value={etiquetaPeriodo(datos.periodo)} detail="Última medición disponible" icon={<Building2 size={19} />} />
             </div>
@@ -171,10 +175,10 @@ export default function SPEPage() {
             </Panel>
 
             <section className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <IndexCard label="IEE" name="Expectativas empresariales exportadoras" value={datos.indices.iee} previous={datos.indicesAnterior.iee} />
-              <IndexCard label="ICE" name="Competitividad exportadora" value={datos.indices.ice} previous={datos.indicesAnterior.ice} active />
-              <IndexCard label="IIE" name="Internacionalización empresarial" value={datos.indices.iie} previous={datos.indicesAnterior.iie} />
-              <IndexCard label="ICIE" name="Clima para la inversión exportadora" value={datos.indices.icie} previous={datos.indicesAnterior.icie} />
+              <IndexCard label="IEE" name="Expectativas empresariales exportadoras" value={datos.indices.iee} base={datos.indicesActual?.iee ?? datos.indices.iee} previous={datos.indicesAnterior.iee} comparacion={textoComparacion} />
+              <IndexCard label="ICE" name="Competitividad exportadora" value={datos.indices.ice} base={datos.indicesActual?.ice ?? datos.indices.ice} previous={datos.indicesAnterior.ice} comparacion={textoComparacion} active />
+              <IndexCard label="IIE" name="Internacionalización empresarial" value={datos.indices.iie} base={datos.indicesActual?.iie ?? datos.indices.iie} previous={datos.indicesAnterior.iie} comparacion={textoComparacion} />
+              <IndexCard label="ICIE" name="Clima para la inversión exportadora" value={datos.indices.icie} base={datos.indicesActual?.icie ?? datos.indices.icie} previous={datos.indicesAnterior.icie} comparacion={textoComparacion} />
             </section>
             <InsightsSpe insights={datos?.insights ?? []} />
           </>
@@ -193,7 +197,9 @@ function Panel({ title, icon, children }) {
   return <article className="rounded-xl border border-line bg-card p-4 shadow-sm"><div className="mb-3 flex items-center gap-2"><span className="text-brand">{icon}</span><h2 className="text-sm font-bold text-ink">{title}</h2></div>{children}</article>;
 }
 
-function IndexCard({ label, name, value, previous, active }) {
-  const change = Number.isFinite(value) && Number.isFinite(previous) ? value - previous : null;
-  return <article className={`rounded-xl border p-4 shadow-sm ${active ? 'border-brand bg-brand-soft' : 'border-line bg-card'}`}><div className="flex items-center justify-between"><span className="text-xs font-bold text-brand">{label}</span><span className="text-[10px] text-muted">vs. anterior</span></div><p className="mt-3 text-2xl font-bold text-ink">{Number.isFinite(value) ? <>{value}<span className="ml-1 text-xs font-normal text-muted">pts</span></> : <span className="text-base font-semibold text-muted">Sin datos</span>}</p><p className="mt-1 text-[10px] text-muted">{name}</p><p className={`mt-3 flex items-center gap-1 text-[10px] font-bold ${change === null ? 'text-muted' : change >= 0 ? 'text-[#3d916b]' : 'text-brand'}`}>{change === null ? 'Sin comparación' : <>{change >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />} {change >= 0 ? '+' : ''}{change.toFixed(1)} pts</>}</p></article>;
+// base: valor del período que se compara (sin filtro de año, el último semestre con datos).
+// comparacion: texto del período comparado cuando no hay filtro de año (ej. "Sem 2 · 2026 vs. anterior").
+function IndexCard({ label, name, value, base = value, previous, active, comparacion = 'vs. anterior' }) {
+  const change = Number.isFinite(base) && Number.isFinite(previous) ? base - previous : null;
+  return <article className={`rounded-xl border p-4 shadow-sm ${active ? 'border-brand bg-brand-soft' : 'border-line bg-card'}`}><div className="flex items-center justify-between"><span className="text-xs font-bold text-brand">{label}</span><span className="text-[10px] text-muted">{comparacion}</span></div><p className="mt-3 text-2xl font-bold text-ink">{Number.isFinite(value) ? <>{value}<span className="ml-1 text-xs font-normal text-muted">pts</span></> : <span className="text-base font-semibold text-muted">Sin datos</span>}</p><p className="mt-1 text-[10px] text-muted">{name}</p><p className={`mt-3 flex items-center gap-1 text-[10px] font-bold ${change === null ? 'text-muted' : change >= 0 ? 'text-[#3d916b]' : 'text-brand'}`}>{change === null ? 'Sin comparación' : <>{change >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />} {change >= 0 ? '+' : ''}{change.toFixed(1)} pts</>}</p></article>;
 }

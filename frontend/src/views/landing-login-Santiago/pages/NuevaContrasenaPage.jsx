@@ -69,7 +69,7 @@ export default function NuevaContrasenaPage() {
       }
       navigate('/login', { state: { passwordActualizada: true } });
     } catch {
-      setErrorServidor('No se pudo conectar con el servidor. Intentá de nuevo.');
+      setErrorServidor('No se pudo conectar con el servidor. Intenta de nuevo.');
     } finally {
       setCargando(false);
     }

@@ -143,7 +143,7 @@ export default function MiPerfilPage() {
       setMensajePerfil({ tipo: 'success', texto: '¡Perfil actualizado con éxito!' });
     } catch (err) {
       console.error('Error en update-profile:', err);
-      setMensajePerfil({ tipo: 'error', texto: 'Error de conexión con el servidor. Intentá de nuevo.' });
+      setMensajePerfil({ tipo: 'error', texto: 'Error de conexión con el servidor. Intenta de nuevo.' });
     } finally {
       setGuardandoPerfil(false);
     }
@@ -185,7 +185,7 @@ export default function MiPerfilPage() {
       setMensajePerfil({ tipo: 'success', texto: '¡Foto actualizada con éxito!' });
     } catch (err) {
       console.error('Error al subir la foto:', err);
-      setMensajePerfil({ tipo: 'error', texto: 'Error de conexión con el servidor. Intentá de nuevo.' });
+      setMensajePerfil({ tipo: 'error', texto: 'Error de conexión con el servidor. Intenta de nuevo.' });
     } finally {
       setSubiendoFoto(false);
     }
@@ -229,7 +229,7 @@ export default function MiPerfilPage() {
       setConfirmPassword('');
     } catch (err) {
       console.error('Error al cambiar contraseña:', err);
-      setMensajePassword({ tipo: 'error', texto: 'Error de conexión con el servidor. Intentá de nuevo.' });
+      setMensajePassword({ tipo: 'error', texto: 'Error de conexión con el servidor. Intenta de nuevo.' });
     } finally {
       setGuardandoPassword(false);
     }

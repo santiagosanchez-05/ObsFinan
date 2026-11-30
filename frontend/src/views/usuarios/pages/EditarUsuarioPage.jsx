@@ -74,9 +74,10 @@ export default function EditarUsuarioPage() {
         setErrorGuardado(data.error || 'No se pudo guardar los cambios');
         return;
       }
-      navigate(`/superadmin/usuarios/${id}`);
+      // El detalle muestra este aviso de éxito al llegar.
+      navigate(`/superadmin/usuarios/${id}`, { state: { mensajeExito: 'Los cambios del usuario se guardaron correctamente.' } });
     } catch {
-      setErrorGuardado('No se pudo conectar con el servidor. Intentá de nuevo.');
+      setErrorGuardado('No se pudo conectar con el servidor. Intenta de nuevo.');
     } finally {
       setGuardando(false);
     }
@@ -144,7 +145,7 @@ export default function EditarUsuarioPage() {
         <form onSubmit={handleGuardar} className="mt-4 rounded-2xl border border-line bg-card p-6 shadow-sm sm:p-8">
           <div className="flex items-start gap-2 rounded-lg bg-blue-50 dark:bg-blue-950/40 p-3 text-xs text-blue-800 dark:text-blue-300">
             <Info size={15} className="mt-0.5 shrink-0" />
-            <p>Solo podés modificar el rol, la sede y el estado de la cuenta. Los datos personales los administra el propio usuario desde su perfil.</p>
+            <p>Solo puedes modificar el rol, la sede y el estado de la cuenta. Los datos personales los administra el propio usuario desde su perfil.</p>
           </div>
 
           <div className="mt-6 space-y-4">
@@ -252,7 +253,7 @@ export default function EditarUsuarioPage() {
       <ConfirmDialog
         open={confirmarReset}
         titulo="Resetear contraseña"
-        mensaje={`¿Seguro que querés generar una contraseña temporal nueva para ${usuario.nombre}? La contraseña actual dejará de funcionar.`}
+        mensaje={`¿Seguro que quieres generar una contraseña temporal nueva para ${usuario.nombre}? La contraseña actual dejará de funcionar.`}
         textoConfirmar="Sí, resetear"
         onConfirm={handleResetearPassword}
         onCancel={() => setConfirmarReset(false)}

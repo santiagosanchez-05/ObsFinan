@@ -62,16 +62,15 @@ describe('GET /api/users', () => {
 
     expect(res.status).toBe(200);
     expect(res.body.stats).toEqual({ totalUsuarios: 3, sedesActivas: 2, adminsActivos: 1, cuentasInactivas: 1 });
-    expect(res.body.porSede).toEqual(
-      expect.arrayContaining([{ sede: 'Cochabamba', total: 2 }, { sede: 'La Paz', total: 1 }]),
-    );
+    // Carlos está dado de baja: no suma en su sede ni en su rol.
+    expect(res.body.porSede).toEqual([{ sede: 'Cochabamba', total: 2 }]);
     expect(res.body.porRol).toEqual(
       expect.arrayContaining([
         { rol: 'superadmin', total: 1 },
         { rol: 'admin', total: 1 },
-        { rol: 'encuestador', total: 1 },
       ]),
     );
+    expect(res.body.porRol).toHaveLength(2);
     expect(res.body.usuarios).toHaveLength(3);
     expect(res.body.usuarios[1]).toMatchObject({
       nombre: 'Ana',
@@ -174,9 +173,9 @@ describe('GET /api/users', () => {
       expect.arrayContaining([
         { rol: 'superadmin', total: 1 },
         { rol: 'admin', total: 1 },
-        { rol: 'encuestador', total: 1 },
       ]),
     );
+    expect(res.body.porRol).toHaveLength(2); // Carlos (encuestador) está dado de baja
   });
 
   it('sin filtros, devuelve la lista completa (comportamiento igual que antes)', async () => {

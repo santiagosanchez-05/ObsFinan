@@ -14,4 +14,13 @@ const pool = mysql.createPool({
   timezone: '-04:00',
 });
 
+// La opción `timezone` solo afecta cómo mysql2 convierte las fechas de JS. El
+// servidor de AlwaysData trabaja en hora de Europa (CET, UTC+1), así que NOW()
+// y CURRENT_TIMESTAMP devolvían la hora 5 horas adelantada respecto a Bolivia.
+// Cada conexión nueva usa la zona de Bolivia para que ambas cosas coincidan
+// (las columnas TIMESTAMP se guardan en UTC y MariaDB las convierte al leer).
+pool.pool?.on('connection', (conexion) => {
+  conexion.query("SET time_zone = '-04:00'");
+});
+
 module.exports = pool;

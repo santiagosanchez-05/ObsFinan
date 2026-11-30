@@ -57,7 +57,7 @@ describe('Navbar', () => {
 
     renderNavbar();
     fireEvent.click(screen.getAllByRole('button', { name: 'Cerrar sesión' })[0]);
-    expect(await screen.findByText('¿Seguro que querés cerrar tu sesión?')).toBeInTheDocument();
+    expect(await screen.findByText('¿Seguro que quieres cerrar tu sesión?')).toBeInTheDocument();
 
     const botones = screen.getAllByRole('button', { name: 'Cerrar sesión' });
     fireEvent.click(botones[botones.length - 1]); // el del diálogo

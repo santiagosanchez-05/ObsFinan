@@ -12,8 +12,8 @@ const registrarUsuarioSchema = z.object({
   apellidoPaterno: campoNombre('El apellido paterno'),
   apellidoMaterno: campoNombreOpcional('El apellido materno'),
   correo: campoCorreo(),
-  rol: z.string().min(1, 'Seleccioná un rol'),
-  campusId: z.string().min(1, 'Seleccioná una sede'),
+  rol: z.string().min(1, 'Selecciona un rol'),
+  campusId: z.string().min(1, 'Selecciona una sede'),
 });
 
 export default function RegistrarUsuarioPage() {
@@ -69,7 +69,7 @@ export default function RegistrarUsuarioPage() {
       }
       setResultado(data);
     } catch {
-      setErrorServidor('No se pudo conectar con el servidor. Intentá de nuevo.');
+      setErrorServidor('No se pudo conectar con el servidor. Intenta de nuevo.');
     } finally {
       setEnviando(false);
     }

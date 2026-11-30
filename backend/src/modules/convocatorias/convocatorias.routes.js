@@ -14,7 +14,7 @@ const postulacion = require('./convocatorias.postulacion.controller'); // Kevin 
 const postulacionLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 5,
-  message: { error: 'Enviaste demasiadas postulaciones. Probá de nuevo en unos minutos.' },
+  message: { error: 'Enviaste demasiadas postulaciones. Prueba de nuevo en unos minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
   skip: () => process.env.NODE_ENV === 'test',

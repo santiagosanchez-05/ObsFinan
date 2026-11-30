@@ -39,7 +39,7 @@ export default function OlvideMiContrasenaPage() {
       // pantalla de código, tal como responde el backend en ambos casos.
       navigate('/verificar-codigo', { state: { email: data.email } });
     } catch {
-      setErrorServidor('No se pudo conectar con el servidor. Intentá de nuevo.');
+      setErrorServidor('No se pudo conectar con el servidor. Intenta de nuevo.');
     } finally {
       setCargando(false);
     }

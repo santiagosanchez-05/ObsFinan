@@ -40,8 +40,11 @@ async function obtenerDashboardUsuarios(filtros = {}) {
   const adminsActivos = usuarios.filter((u) => u.rol === 'admin' && u.activo).length;
   const cuentasInactivas = usuarios.filter((u) => !u.activo).length;
 
-  const porSede = agruparYContar(usuarios, (u) => u.sede, 'sede');
-  const porRol = agruparYContar(usuarios, (u) => u.rol, 'rol');
+  // Los gráficos por sede y por rol cuentan solo cuentas activas: al dar de
+  // baja a alguien, deja de sumar en su sede y su rol (sigue en "Cuentas bloqueadas").
+  const activos = usuarios.filter((u) => u.activo);
+  const porSede = agruparYContar(activos, (u) => u.sede, 'sede');
+  const porRol = agruparYContar(activos, (u) => u.rol, 'rol');
 
   const { usuarios: pagina, paginacion } = paginar(filtrarUsuarios(usuarios, filtros), filtros);
 

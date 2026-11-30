@@ -55,6 +55,18 @@
   color: var(--color-ink-2) !important;
 }
 
+/* Listas desplegables (combobox) en modo oscuro: las <option> heredaban el texto
+   claro del <select> con fondo transparente y Chrome/Edge en Windows dibujan la
+   lista con fondo blanco, así que las opciones no se veían. Se fija fondo y texto. */
+.dark select option,
+.dark select optgroup {
+  background-color: var(--color-card);
+  color: var(--color-ink);
+}
+.dark select option:disabled {
+  color: var(--color-muted);
+}
+
 body {
   margin: 0;
   background: var(--color-surface);

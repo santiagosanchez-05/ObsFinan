@@ -22,7 +22,7 @@ function mockFetch({ tieneFoto = false, subidaOk = true } = {}) {
       return Promise.resolve(
         tieneFoto
           ? { ok: true, blob: async () => new Blob(['png'], { type: 'image/png' }) }
-          : { ok: false, status: 404, json: async () => ({ error: 'No tenés foto de perfil' }) },
+          : { ok: false, status: 404, json: async () => ({ error: 'No tienes foto de perfil' }) },
       );
     }
     if (url === '/api/users/me/photo' && metodo === 'PUT') {

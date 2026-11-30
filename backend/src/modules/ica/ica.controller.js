@@ -260,7 +260,7 @@ async function downloadRegistroIca(req, res) {
 
   const formato = String(req.query.formato || 'xlsx').toLowerCase();
   if (!['xlsx', 'json'].includes(formato)) {
-    return res.status(400).json({ error: 'Formato inválido. Usá "xlsx" o "json".' });
+    return res.status(400).json({ error: 'Formato inválido. Usa "xlsx" o "json".' });
   }
 
   try {
@@ -287,7 +287,7 @@ async function getExportRespuestasIca(req, res) {
 
   const formato = String(req.query.formato || 'xlsx').toLowerCase();
   if (!['xlsx', 'csv', 'json'].includes(formato)) {
-    return res.status(400).json({ error: 'Formato inválido. Usá "xlsx", "csv" o "json".' });
+    return res.status(400).json({ error: 'Formato inválido. Usa "xlsx", "csv" o "json".' });
   }
 
   try {
@@ -317,7 +317,7 @@ async function getExportIca(req, res) {
 
   const formato = String(req.query.formato || 'json').toLowerCase();
   if (!['csv', 'json', 'xlsx'].includes(formato)) {
-    return res.status(400).json({ error: 'Formato inválido. Usá "xlsx", "csv" o "json".' });
+    return res.status(400).json({ error: 'Formato inválido. Usa "xlsx", "csv" o "json".' });
   }
 
   try {

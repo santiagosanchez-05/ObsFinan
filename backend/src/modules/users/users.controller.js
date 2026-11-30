@@ -65,7 +65,7 @@ async function getMiFoto(req, res) {
   try {
     const foto = await usersService.obtenerFotoUsuario(req.user.userId);
     if (!foto) {
-      return res.status(404).json({ error: 'No tenés foto de perfil' });
+      return res.status(404).json({ error: 'No tienes foto de perfil' });
     }
     res.set('Content-Type', foto.mimeType);
     // no-cache: al cambiarla desde "Mi perfil" tiene que verse la nueva al toque.
@@ -188,7 +188,7 @@ async function patchEstadoUsuario(req, res) {
       return res.status(404).json({ error: 'Usuario no encontrado' });
     }
     if (err.message === 'NO_PUEDES_DESACTIVARTE') {
-      return res.status(400).json({ error: 'No podés dar de baja tu propia cuenta' });
+      return res.status(400).json({ error: 'No puedes dar de baja tu propia cuenta' });
     }
     console.error('Error al cambiar el estado del usuario:', err);
     return res.status(500).json({ error: 'Error interno del servidor' });

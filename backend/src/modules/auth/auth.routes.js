@@ -16,28 +16,34 @@ const { requireAuth } = require('../../middlewares/auth.middleware');
 // En los tests se desactiva: varias pruebas inician sesión seguidas.
 const enTests = () => process.env.NODE_ENV === 'test';
 
-// Límite ampliado temporalmente para pruebas automáticas continuas (sin bloquear por IP)
+// Máximo 5 intentos fallidos de login por IP cada 15 minutos — evita fuerza bruta.
+// Los ingresos correctos no cuentan, así un usuario que entra varias veces no se bloquea.
 const loginLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 1000,
+  limit: 5,
+  skipSuccessfulRequests: true,
   skip: enTests,
   message: { error: 'Demasiados intentos. Intenta de nuevo en unos minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
 });
 
+// Máximo 3 pedidos de código por IP cada 15 minutos — evita spamear correos.
 const forgotPasswordLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 1000,
+  limit: 3,
   skip: enTests,
   message: { error: 'Demasiados intentos. Intenta de nuevo en unos minutos.' },
   standardHeaders: true,
   legacyHeaders: false,
 });
 
+// Máximo 10 intentos fallidos de código por IP cada 15 minutos — evita fuerza bruta
+// sobre el código de 6 dígitos (1 millón de combinaciones posibles).
 const verifyCodeLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 1000,
+  limit: 10,
+  skipSuccessfulRequests: true,
   message: { error: 'Demasiados intentos. Intenta de nuevo en unos minutos.' },
   standardHeaders: true,
   legacyHeaders: false,

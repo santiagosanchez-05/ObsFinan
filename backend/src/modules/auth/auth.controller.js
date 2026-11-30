@@ -60,7 +60,7 @@ async function postVerifyCode(req, res) {
     return res.json(resultado);
   } catch (err) {
     if (err.message === 'CODIGO_EXPIRADO') {
-      return res.status(400).json({ error: 'El código expiró. Solicitá uno nuevo.' });
+      return res.status(400).json({ error: 'El código expiró. Solicita uno nuevo.' });
     }
     if (err.message === 'CODIGO_INVALIDO') {
       return res.status(400).json({ error: 'Código inválido' });
@@ -83,7 +83,7 @@ async function postResetPassword(req, res) {
     return res.json({ message: 'Contraseña actualizada correctamente' });
   } catch (err) {
     if (err.message === 'TOKEN_INVALIDO') {
-      return res.status(401).json({ error: 'El enlace expiró o no es válido. Solicitá un nuevo código.' });
+      return res.status(401).json({ error: 'El enlace expiró o no es válido. Solicita un nuevo código.' });
     }
     console.error('Error al restablecer contraseña:', err);
     return res.status(500).json({ error: 'Error interno del servidor' });

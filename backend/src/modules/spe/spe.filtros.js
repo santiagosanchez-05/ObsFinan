@@ -41,4 +41,4 @@ function parsearFiltrosSpe(query = {}) {
   return Object.fromEntries(Object.entries(candidatos).filter(([, valor]) => valor !== undefined));
 }
  
-module.exports = { parsearFiltrosSpe };
+module.exports = { parsearFiltrosSpe, DEPARTAMENTOS, SECTORES, TAMANOS };

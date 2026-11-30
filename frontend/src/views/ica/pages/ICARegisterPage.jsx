@@ -254,7 +254,7 @@ function Pregunta({ numero, campo, pregunta, opciones, register, error }) {
           max={EDAD_MAXIMA}
           step="1"
           {...register(campo, {
-            required: 'Respondé esta pregunta',
+            required: 'Responde esta pregunta',
             valueAsNumber: true,
             validate: (valor) =>
               (Number.isInteger(valor) && valor >= EDAD_MINIMA && valor <= EDAD_MAXIMA) ||
@@ -267,7 +267,7 @@ function Pregunta({ numero, campo, pregunta, opciones, register, error }) {
         <div className="mt-3 grid gap-2 sm:grid-cols-2">
           {opciones.map((opcion) => (
             <label key={opcion} className="flex cursor-pointer items-start gap-2 rounded-md border border-line px-2.5 py-2 text-[11px] leading-4 text-ink-2 hover:border-brand-line hover:bg-brand-soft">
-              <input type="radio" value={opcion} {...register(campo, { required: 'Seleccioná una respuesta' })} className="mt-0.5 accent-maroon" />
+              <input type="radio" value={opcion} {...register(campo, { required: 'Selecciona una respuesta' })} className="mt-0.5 accent-maroon" />
               <span>{opcion}</span>
             </label>
           ))}

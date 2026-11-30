@@ -103,7 +103,7 @@ export const ContactoPage = () => {
             <div>
               <label htmlFor="contacto-sede" className={labelClass}>Sede</label>
               <select id="contacto-sede" name="sedeId" value={formData.sedeId} onChange={handleChange} required className={inputClass}>
-                <option value="" disabled>Seleccioná una sede</option>
+                <option value="" disabled>Selecciona una sede</option>
                 {sedes.map((sede) => (
                   <option key={sede.id} value={sede.id}>{sede.nombre}</option>
                 ))}

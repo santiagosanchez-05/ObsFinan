@@ -28,12 +28,42 @@ export default function VerificarCodigoPage() {
     return () => clearInterval(id);
   }, [segundosRestantes]);
 
+  // Se usa la forma funcional de setDigitos: al escribir el código de corrido,
+  // varias teclas llegan antes de que React vuelva a renderizar y con el
+  // arreglo "viejo" se perdían los dígitos (solo quedaba el primero).
+  const ponerDigitos = (desde, texto) => {
+    setDigitos((previos) => {
+      const nuevos = [...previos];
+      for (let i = 0; i < texto.length && desde + i < 6; i++) nuevos[desde + i] = texto[i];
+      return nuevos;
+    });
+  };
+
   const handleChange = (index, value) => {
-    if (!/^\d?$/.test(value)) return; // solo un dígito o vacío
-    const nuevos = [...digitos];
-    nuevos[index] = value;
-    setDigitos(nuevos);
-    if (value && index < 5) inputsRef.current[index + 1]?.focus();
+    let soloDigitos = value.replace(/\D/g, '');
+    if (value && !soloDigitos) return; // letras u otros caracteres: se ignoran
+    // Si la casilla ya tenía un dígito y se escribió otro al lado, queda el nuevo.
+    if (soloDigitos.length === 2 && digitos[index] && soloDigitos.includes(digitos[index])) {
+      soloDigitos = soloDigitos.replace(digitos[index], '');
+    }
+    if (soloDigitos) {
+      // Varios dígitos de una vez (escritura rápida, autocompletado del celular o
+      // pegado): se reparten desde esta casilla hacia la derecha.
+      const texto = soloDigitos.slice(0, 6 - index);
+      ponerDigitos(index, texto);
+      inputsRef.current[Math.min(index + texto.length, 5)]?.focus();
+    } else {
+      setDigitos((previos) => previos.map((d, i) => (i === index ? '' : d)));
+    }
+  };
+
+  // Pegar el código completo (ej. copiado del correo) lo reparte en las casillas.
+  const handlePaste = (index, e) => {
+    const texto = e.clipboardData.getData('text').replace(/\D/g, '').slice(0, 6 - index);
+    if (!texto) return;
+    e.preventDefault();
+    ponerDigitos(index, texto);
+    inputsRef.current[Math.min(index + texto.length, 5)]?.focus();
   };
 
   const handleKeyDown = (index, e) => {
@@ -60,7 +90,7 @@ export default function VerificarCodigoPage() {
       }
       navigate('/nueva-contrasena', { state: { resetToken: body.resetToken } });
     } catch {
-      setError('No se pudo conectar con el servidor. Intentá de nuevo.');
+      setError('No se pudo conectar con el servidor. Intenta de nuevo.');
     } finally {
       setCargando(false);
     }
@@ -110,8 +140,12 @@ export default function VerificarCodigoPage() {
                   value={valor}
                   onChange={(e) => handleChange(i, e.target.value)}
                   onKeyDown={(e) => handleKeyDown(i, e)}
+                  onPaste={(e) => handlePaste(i, e)}
+                  // Al entrar a una casilla con dígito, se selecciona para reemplazarlo al escribir.
+                  onFocus={(e) => e.target.select()}
+                  aria-label={`Dígito ${i + 1} del código`}
                   inputMode="numeric"
-                  maxLength={1}
+                  autoComplete={i === 0 ? 'one-time-code' : 'off'}
                   className="h-12 w-11 rounded-lg border border-line bg-surface text-center text-lg font-semibold text-ink focus:border-brand focus:outline-none"
                 />
               ))}

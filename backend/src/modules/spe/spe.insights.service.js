@@ -26,7 +26,9 @@ function formatearPct(n) {
 
 // 1. Índice que más subió / bajó frente al semestre anterior.
 function insightVariacionIndices(datos) {
-  const { indices, indicesAnterior } = datos;
+  // indicesActual: base de la comparación (sin filtro de año, el último semestre con datos).
+  const { indicesAnterior } = datos;
+  const indices = datos.indicesActual ?? datos.indices;
   if (!indices || !indicesAnterior) return [];
 
   const variaciones = Object.keys(NOMBRES_INDICES)

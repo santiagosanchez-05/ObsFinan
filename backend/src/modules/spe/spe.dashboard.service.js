@@ -25,6 +25,11 @@
 // Solo cuentan encuestas aprobadas: data_load.status = ESTADO_CARGA.APROBADA (config/estados.js).
 const pool = require('../../config/db');
 const { ESTADO, ESTADO_CARGA, MODULO } = require('../../config/estados');
+const { SECTORES, TAMANOS } = require('./spe.filtros');
+
+// Catálogo completo del instrumento + lo que haya en la BD: un sector o tamaño
+// sin encuestas aprobadas (ej. Textiles) igual debe poder elegirse en el filtro.
+const conCatalogo = (catalogo, valores) => [...catalogo, ...valores.filter((v) => !catalogo.includes(v))];
 
 function construirCondiciones(filtros) {
   const condiciones = ['dl.module = ?', 'dl.status = ?', 'sr.status = ?'];
@@ -219,8 +224,8 @@ async function obtenerOpcionesFiltros() {
   return {
     periodos: resultados[0][0].map((fila) => ({ year: Number(fila.year), semester: Number(fila.semester) })),
     departamentos: convertir(resultados[1][0]),
-    sectores: convertir(resultados[2][0]),
-    tamanos: convertir(resultados[3][0]),
+    sectores: conCatalogo(SECTORES, convertir(resultados[2][0])),
+    tamanos: conCatalogo(TAMANOS, convertir(resultados[3][0])),
   };
 }
 // Último período real con datos, respetando los demás filtros (departamento, sector, tamaño).
@@ -277,9 +282,36 @@ const periodo = !resumen?.year
     : await obtenerUltimoPeriodo(condiciones);
 
 let indicesAnterior = null;
+const indicesTodos = { iee: numero(indice.iee), ice: numero(indice.ice), iie: numero(indice.iie), icie: numero(indice.icie) };
+// Índices contra los que se mide la variación. Con filtro de año son los mismos
+// del dashboard; sin filtro de período se compara el último semestre con datos
+// contra el semestre anterior (antes quedaba "Sin comparación" hasta filtrar).
+let indicesActual = indicesTodos;
 
-if (filtros.year) {
-  const periodoAnterior = obtenerPeriodoAnterior(filtros.year, filtros.semester);
+// Sin filtro de año, pero con un último período conocido: se usa ese semestre como base.
+const base = filtros.year
+  ? { year: filtros.year, semester: filtros.semester }
+  : !filtros.semester && periodo?.year && periodo?.semester
+    ? { year: periodo.year, semester: periodo.semester }
+    : null;
+
+if (base && !filtros.year) {
+  const condicionesActual = construirCondiciones({ ...filtros, year: base.year, semester: base.semester });
+  const [[filaActual]] = await pool.query(
+    `SELECT AVG(iscore.iee) AS iee, AVG(iscore.ice) AS ice,
+            AVG(iscore.iie) AS iie, AVG(iscore.icie) AS icie
+       FROM spe_survey_response sr
+       INNER JOIN data_load dl ON dl.data_load_id = sr.data_load_id
+       LEFT JOIN spe_index_score iscore ON iscore.spe_survey_response_id = sr.spe_survey_response_id
+      WHERE ${condicionesActual.sql}`,
+    condicionesActual.parametros,
+  );
+  const fila = filaActual || {};
+  indicesActual = { iee: numero(fila.iee), ice: numero(fila.ice), iie: numero(fila.iie), icie: numero(fila.icie) };
+}
+
+if (base) {
+  const periodoAnterior = obtenerPeriodoAnterior(base.year, base.semester);
   const condicionesAnterior = construirCondicionesAnterior(filtros, periodoAnterior);
 
   const [indicesAnteriorRows] = await pool.query(
@@ -308,8 +340,10 @@ if (filtros.year) {
 return {
   periodo,
   totalEmpresas: Number(resumen?.totalEmpresas || 0),
-  indices: { iee: numero(indice.iee), ice: numero(indice.ice), iie: numero(indice.iie), icie: numero(indice.icie) },
+  indices: indicesTodos,
+  indicesActual,
   indicesAnterior,
+  periodoComparado: base && !filtros.year ? base : null,
   secciones: construirSecciones(respuestas),
   opcionesFiltros,
 };

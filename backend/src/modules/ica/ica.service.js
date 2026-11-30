@@ -130,8 +130,9 @@ function consolidarMedicionesPorComunidad(filas) {
     uso: promedio(fila.uso),
     educacion: promedio(fila.educacion),
     prevision: promedio(fila.prevision),
-    ica_hombres: promedio(fila.ica_hombres),
-    ica_mujeres: promedio(fila.ica_mujeres),
+    // 0 = sin encuestados de ese género en ese período: no entra al promedio.
+    ica_hombres: promedio(fila.ica_hombres.filter((v) => v > 0)) ?? 0,
+    ica_mujeres: promedio(fila.ica_mujeres.filter((v) => v > 0)) ?? 0,
     year: null,
     quarter: null,
   }));
@@ -335,11 +336,17 @@ async function obtenerDashboard({ campusId, mostrarTodasSedes = false, year, qua
   // BRECHA DE GÉNERO
   // ------------------------------------------------------------
 
+  // Un ICA de género en 0 significa que la comuna no tiene encuestados de ese
+  // género: se envía null (el gráfico no dibuja la barra) en vez de un 0 falso.
+  const conDato = (valor) => (valor > 0 ? valor : null);
   const brechas = comunas.map((fila) => ({
     nombre: fila.nombre,
-    hombres: fila.hombres,
-    mujeres: fila.mujeres,
+    hombres: conDato(fila.hombres),
+    mujeres: conDato(fila.mujeres),
+    sinDatosGenero: !(fila.hombres > 0 && fila.mujeres > 0),
   }));
+  // Solo se compara la brecha en comunas con datos de ambos géneros.
+  const comunasConAmbos = comunas.filter((fila) => fila.hombres > 0 && fila.mujeres > 0);
 
   // ------------------------------------------------------------
   // MÉTRICAS
@@ -357,14 +364,16 @@ async function obtenerDashboard({ campusId, mostrarTodasSedes = false, year, qua
     dimensiones[0],
   );
 
-  const brechaMayor = comunas.reduce(
-    (actual, fila) =>
-      Math.abs(fila.hombres - fila.mujeres) >
-        Math.abs(actual.hombres - actual.mujeres)
-        ? fila
-        : actual,
-    comunas[0],
-  );
+  const brechaMayor = comunasConAmbos.length
+    ? comunasConAmbos.reduce(
+      (actual, fila) =>
+        Math.abs(fila.hombres - fila.mujeres) >
+          Math.abs(actual.hombres - actual.mujeres)
+          ? fila
+          : actual,
+      comunasConAmbos[0],
+    )
+    : null;
 
   return {
     periodo,
@@ -381,14 +390,16 @@ async function obtenerDashboard({ campusId, mostrarTodasSedes = false, year, qua
 
       dimensionCritica,
 
-      brechaGenero: {
-        ...brechaMayor,
-        valor: Number(
-          Math.abs(
-            brechaMayor.hombres - brechaMayor.mujeres,
-          ).toFixed(1),
-        ),
-      },
+      brechaGenero: brechaMayor
+        ? {
+          ...brechaMayor,
+          valor: Number(
+            Math.abs(
+              brechaMayor.hombres - brechaMayor.mujeres,
+            ).toFixed(1),
+          ),
+        }
+        : { nombre: null, valor: null },
     },
 
 

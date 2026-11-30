@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NavLink, Link } from 'react-router-dom';
+import { NavLink, Link, useNavigate } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { useAuth } from './AuthContext';
 import { NAV_BY_ROLE } from './navConfig';
@@ -19,10 +19,13 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [confirmarLogout, setConfirmarLogout] = useState(false);
   const { user, logout } = useAuth();
+  const navigate = useNavigate();
 
+  // Siempre vuelve a /login, también desde páginas públicas (ej. Admin en /eventos).
   const confirmarYSalir = () => {
     setConfirmarLogout(false);
     logout();
+    navigate('/login', { replace: true });
   };
 
 
@@ -63,8 +66,9 @@ export default function Navbar() {
 
         {/* Nombre + rol + foto + cerrar sesión — solo desde xl (con 7 links no entra antes) */}
         <div className="hidden shrink-0 items-center gap-3 xl:flex">
-          <div className="text-right leading-tight">
-            <p className="whitespace-nowrap text-sm font-medium text-ink">{user.nombre}</p>
+          <div className="min-w-0 max-w-[11rem] text-right leading-tight">
+            {/* Nombres largos se cortan con "…" para no empujar "Cerrar sesión" fuera de la pantalla */}
+            <p className="truncate text-sm font-medium text-ink" title={user.nombre}>{user.nombre}</p>
             <p className="text-xs text-ink/50">{ROLE_LABEL[user.role]}</p>
           </div>
           <BotonTema />
@@ -77,7 +81,7 @@ export default function Navbar() {
           </Link>
           <button
             onClick={() => setConfirmarLogout(true)}
-            className="text-xs text-brand hover:underline"
+            className="whitespace-nowrap text-xs text-brand hover:underline"
           >
             Cerrar sesión
           </button>
@@ -142,7 +146,7 @@ export default function Navbar() {
       <ConfirmDialog
         open={confirmarLogout}
         titulo="Cerrar sesión"
-        mensaje="¿Seguro que querés cerrar tu sesión?"
+        mensaje="¿Seguro que quieres cerrar tu sesión?"
         textoConfirmar="Cerrar sesión"
         onConfirm={confirmarYSalir}
         onCancel={() => setConfirmarLogout(false)}

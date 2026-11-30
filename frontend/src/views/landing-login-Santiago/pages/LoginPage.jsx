@@ -44,7 +44,7 @@ export default function LoginPage() {
       login(body); // { token, user }
       navigate(DEFAULT_ROUTE_BY_ROLE[body.user.role] ?? '/');
     } catch {
-      setErrorServidor('No se pudo conectar con el servidor. Intentá de nuevo.');
+      setErrorServidor('No se pudo conectar con el servidor. Intenta de nuevo.');
     } finally {
       setCargando(false);
     }

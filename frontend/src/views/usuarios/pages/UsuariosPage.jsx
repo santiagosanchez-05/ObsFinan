@@ -246,7 +246,7 @@ export default function UsuariosPage() {
                           type="button"
                           onClick={() => setUsuarioAConfirmar({ id: u.id, nombre: u.nombre, activo: u.activo })}
                           disabled={u.id === user?.id}
-                          title={u.id === user?.id ? 'No podés dar de baja tu propia cuenta' : undefined}
+                          title={u.id === user?.id ? 'No puedes dar de baja tu propia cuenta' : undefined}
                           aria-label={u.activo ? `Dar de baja a ${u.nombre}` : `Reactivar a ${u.nombre}`}
                           className="inline-flex items-center gap-1 text-ink/50 hover:text-brand disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:text-ink/50"
                         >
@@ -311,7 +311,7 @@ export default function UsuariosPage() {
         titulo={usuarioAConfirmar?.activo ? 'Dar de baja usuario' : 'Reactivar usuario'}
         mensaje={
           usuarioAConfirmar?.activo
-            ? `¿Seguro que querés dar de baja a ${usuarioAConfirmar?.nombre}? Va a quedar bloqueado y no podrá iniciar sesión hasta que lo reactives.`
+            ? `¿Seguro que quieres dar de baja a ${usuarioAConfirmar?.nombre}? Va a quedar bloqueado y no podrá iniciar sesión hasta que lo reactives.`
             : `¿Reactivar a ${usuarioAConfirmar?.nombre}? Va a poder volver a iniciar sesión.`
         }
         textoConfirmar={cambiandoEstado ? 'Guardando...' : usuarioAConfirmar?.activo ? 'Dar de baja' : 'Reactivar'}

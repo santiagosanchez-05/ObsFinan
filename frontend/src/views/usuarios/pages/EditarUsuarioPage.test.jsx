@@ -121,7 +121,7 @@ describe('EditarUsuarioPage', () => {
     await screen.findByText('Ana Admin Lopez');
 
     fireEvent.click(screen.getByRole('button', { name: /Resetear contraseña/ }));
-    expect(await screen.findByText(/¿Seguro que querés generar/)).toBeInTheDocument();
+    expect(await screen.findByText(/¿Seguro que quieres generar/)).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'Sí, resetear' }));
 
@@ -139,7 +139,7 @@ describe('EditarUsuarioPage', () => {
     await screen.findByText('Ana Admin Lopez');
 
     fireEvent.click(screen.getByRole('button', { name: /Resetear contraseña/ }));
-    await screen.findByText(/¿Seguro que querés generar/);
+    await screen.findByText(/¿Seguro que quieres generar/);
     fireEvent.click(screen.getByRole('button', { name: 'Sí, resetear' }));
 
     expect(await screen.findByText('UVL-xy99zz')).toBeInTheDocument();

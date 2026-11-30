@@ -18,7 +18,7 @@ function codigoRecuperacionHtml(codigo) {
       <div style="padding:0 32px 32px;text-align:center;">
         <h1 style="font-size:20px;color:#1D201E;margin:0 0 8px;">Código de recuperación</h1>
         <p style="font-size:14px;color:#6b6b6b;margin:0 0 24px;line-height:1.5;">
-          Recibimos una solicitud para restablecer tu contraseña. Usá el siguiente código para continuar:
+          Recibimos una solicitud para restablecer tu contraseña. Usa el siguiente código para continuar:
         </p>
         <div style="background:#F5F7F9;border-radius:12px;padding:20px;margin-bottom:24px;">
           <span style="font-size:32px;font-weight:700;letter-spacing:8px;color:#9E0044;">${codigo}</span>
@@ -29,7 +29,7 @@ function codigoRecuperacionHtml(codigo) {
       </div>
       <div style="background:#F5F7F9;padding:16px 32px;text-align:center;">
         <p style="font-size:12px;color:#9a9a9a;margin:0;">
-          Si no solicitaste este código, podés ignorar este correo con confianza.
+          Si no solicitaste este código, puedes ignorar este correo con confianza.
         </p>
       </div>
     </div>

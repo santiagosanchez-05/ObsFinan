@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Mail, Calendar, Clock } from 'lucide-react';
+import { Link, useLocation, useParams } from 'react-router-dom';
+import { ArrowLeft, Mail, Calendar, Clock, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../../shared/AuthContext';
 
 const ROL_LABEL = { superadmin: 'Superadmin', admin: 'Admin', encuestador: 'Encuestador' };
@@ -14,6 +14,8 @@ function formatearFecha(fechaISO) {
 export default function UsuarioDetallePage() {
   const { id } = useParams();
   const { token } = useAuth();
+  // Aviso que manda Editar usuario después de guardar.
+  const mensajeExito = useLocation().state?.mensajeExito;
   const [estado, setEstado] = useState({ cargando: true, usuario: null, error: null });
   const [fotoUrl, setFotoUrl] = useState(null);
 
@@ -73,6 +75,12 @@ export default function UsuarioDetallePage() {
           <ArrowLeft size={14} /> Volver a Usuarios
         </Link>
         <h1 className="mt-2 text-2xl font-bold tracking-tight text-ink">Detalle de usuario</h1>
+
+        {mensajeExito && (
+          <p role="status" className="mt-4 flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300">
+            <CheckCircle2 size={16} /> {mensajeExito}
+          </p>
+        )}
 
         {estado.cargando && <p className="mt-6 text-sm text-ink/50">Cargando...</p>}
         {estado.error && <p className="mt-6 text-sm text-brand">{estado.error}</p>}
