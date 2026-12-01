@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { CalendarDays, Clock, MapPin, Plus, Search, Building2, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../../shared/AuthContext';
 import RoleGate from '../../../shared/RoleGate';
@@ -17,6 +17,8 @@ export default function EventosPage() {
   const esStaff = user?.role === 'admin' || user?.role === 'superadmin';
   const esEncuestador = user?.role === 'encuestador';
 
+  // Aviso que manda el detalle después de eliminar un evento.
+  const mensajeExito = useLocation().state?.mensajeExito;
   const [periodo, setPeriodo] = useState('proximos');
   const [campusId, setCampusId] = useState('');
   const [busqueda, setBusqueda] = useState('');
@@ -72,6 +74,11 @@ export default function EventosPage() {
   return (
     <main className="min-h-[calc(100vh-4rem)] bg-surface px-4 py-6 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl">
+        {mensajeExito && (
+          <p role="status" className="mb-4 flex items-center gap-2 rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700 dark:bg-green-950/40 dark:text-green-300">
+            <CheckCircle2 size={16} /> {mensajeExito}
+          </p>
+        )}
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.18em] text-brand">Agenda</p>

@@ -11,9 +11,9 @@ export default function PublicHeader() {
   return (
     <header className="sticky top-0 z-50 border-b border-line/70 bg-card">
       <div className="flex h-16 items-center justify-between gap-4 px-5 2xl:gap-6 2xl:px-8">
-        <div className="flex shrink-0 items-center gap-2">
-          <img src={univalleLogo} alt="Univalle" className="h-9 w-9" />
-          <span className="whitespace-nowrap font-semibold text-brand">Bienestar Financiero Univalle</span>
+        <div className="flex min-w-0 sm:shrink-0 items-center gap-2">
+          <img src={univalleLogo} alt="Univalle" className="h-9 w-9 shrink-0" />
+          <span className="min-w-0 text-sm font-semibold leading-tight text-brand sm:whitespace-nowrap sm:text-base">Bienestar Financiero Univalle</span>
         </div>
 
         <nav className="hidden items-center gap-1 xl:flex">

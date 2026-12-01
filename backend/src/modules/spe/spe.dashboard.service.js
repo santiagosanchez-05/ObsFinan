@@ -288,12 +288,11 @@ const indicesTodos = { iee: numero(indice.iee), ice: numero(indice.ice), iie: nu
 // contra el semestre anterior (antes quedaba "Sin comparación" hasta filtrar).
 let indicesActual = indicesTodos;
 
-// Sin filtro de año, pero con un último período conocido: se usa ese semestre como base.
+// Sin filtro de año (con o sin semestre) la base es el último período con datos que cumple los filtros.
+const ultimo = filtros.year ? null : await obtenerUltimoPeriodo(condiciones);
 const base = filtros.year
   ? { year: filtros.year, semester: filtros.semester }
-  : !filtros.semester && periodo?.year && periodo?.semester
-    ? { year: periodo.year, semester: periodo.semester }
-    : null;
+  : ultimo;
 
 if (base && !filtros.year) {
   const condicionesActual = construirCondiciones({ ...filtros, year: base.year, semester: base.semester });

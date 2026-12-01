@@ -663,9 +663,9 @@ export default function ICAFileDetail() {
                       <tr>
                         <td
                           colSpan={PREGUNTAS.length + 1}
-                          className="px-4 py-8 text-center text-muted"
+                          className="px-4 py-8 text-left text-muted"
                         >
-                          No se encontraron entrevistas con los criterios seleccionados.
+                          <span className="sticky left-4 inline-block max-w-[70vw]">No se encontraron entrevistas con los criterios seleccionados.</span>
                         </td>
                       </tr>
                     ) : (

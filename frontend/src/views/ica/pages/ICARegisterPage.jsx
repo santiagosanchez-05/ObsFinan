@@ -170,7 +170,7 @@ export default function ICARegisterPage({ eventId = null, evento = null, encuest
           <p className="mt-1 max-w-xl text-sm text-muted">Aplica el instrumento ICA a una persona. Las respuestas se organizan en 32 preguntas y la pregunta 22 define el bloque que corresponde completar.</p>
         </div>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="rounded-xl border border-line bg-card p-5 shadow-sm sm:p-6">
+        <form noValidate onSubmit={handleSubmit(onSubmit)} className="rounded-xl border border-line bg-card p-5 shadow-sm sm:p-6">
           <div className="mb-5 flex items-center gap-3 rounded-lg bg-brand-soft px-3 py-2.5 text-[11px] text-muted">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-maroon text-xs font-bold text-white">32</span>
             <span><strong className="text-ink">Instrumento individual</strong><br />Completa una respuesta por pregunta.</span>

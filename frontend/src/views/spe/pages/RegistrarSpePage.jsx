@@ -85,8 +85,16 @@ export default function RegistrarSpePage({ evento = null }) {
     cambiarValor(name, [...sinNinguno, option]);
   }
 
+  // El año es el único campo numérico: se valida aquí para marcarlo con su propio error.
+  const anioInvalido = !evento && !(Number.isInteger(Number(values.year)) && Number(values.year) >= 2000 && Number(values.year) <= 2100);
+
   async function guardarRegistro(event) {
     event.preventDefault();
+    if (anioInvalido) {
+      setSectionIndex(0);
+      setError('Ingresa un año válido entre 2000 y 2100.');
+      return;
+    }
     setSaving(true);
     setError('');
     try {
@@ -153,7 +161,7 @@ export default function RegistrarSpePage({ evento = null }) {
           <form onSubmit={guardarRegistro} className="overflow-hidden rounded-xl border border-line bg-card shadow-sm">
             <div className="border-b border-line px-5 py-4 sm:px-7"><div className="flex items-start justify-between gap-4"><div><p className="text-[10px] font-bold uppercase tracking-[0.14em] text-brand">Sección {section.number} de {SPE_SECTIONS.length}</p><h2 className="mt-1 text-lg font-bold text-ink">{section.title}</h2><p className="mt-1 text-xs text-muted">{section.description}</p></div><span className="hidden h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-brand sm:flex"><ClipboardCheck size={18} /></span></div><div className="mt-4 h-1 overflow-hidden rounded-full bg-subtle"><div className="h-full rounded-full bg-maroon transition-all" style={{ width: `${((sectionIndex + 1) / SPE_SECTIONS.length) * 100}%` }} /></div></div>
             {sectionIndex === 0 && evento && <div className="border-b border-line bg-subtle px-5 py-4 text-xs text-muted sm:px-7"><span className="block text-[11px] font-bold text-ink-2">Evento</span><span className="block font-semibold text-ink">{evento.titulo}</span>Período: Semestre {periodoEvento?.semester} · {periodoEvento?.year} (según la fecha del evento)</div>}
-            {sectionIndex === 0 && !evento && <div className="border-b border-line bg-subtle px-5 py-4 sm:px-7"><Field label="Periodo" required><div className="grid max-w-md grid-cols-2 gap-2"><select value={values.semester} onChange={(event) => cambiarValor('semester', event.target.value)} className={INPUT_CLASS}><option value="1">Semestre 1</option><option value="2">Semestre 2</option></select><input value={values.year} onChange={(event) => cambiarValor('year', event.target.value)} type="number" className={INPUT_CLASS} aria-label="Año" /></div></Field></div>}
+            {sectionIndex === 0 && !evento && <div className="border-b border-line bg-subtle px-5 py-4 sm:px-7"><Field label="Periodo" required><div className="grid max-w-md grid-cols-2 gap-2"><select value={values.semester} onChange={(event) => cambiarValor('semester', event.target.value)} className={INPUT_CLASS}><option value="1">Semestre 1</option><option value="2">Semestre 2</option></select><input value={values.year} onChange={(event) => cambiarValor('year', event.target.value)} type="number" min="2000" max="2100" className={`${INPUT_CLASS} ${anioInvalido ? 'border-red-500' : ''}`} aria-label="Año" aria-invalid={anioInvalido} /></div>{anioInvalido && <p className="mt-1 text-[11px] text-red-600 dark:text-red-400">Ingresa un año válido entre 2000 y 2100.</p>}</Field></div>}
             <div className="grid gap-5 px-5 py-6 sm:grid-cols-2 sm:px-7">{section.fields.filter((field) => esVisible(field, values)).map((field) => <Question key={field.name} field={field} value={values[field.name]} onChange={cambiarValor} onToggle={cambiarCheckbox} />)}</div>
             <footer className="flex flex-col-reverse gap-3 border-t border-line bg-subtle px-5 py-4 sm:flex-row sm:items-center sm:justify-between sm:px-7"><div>{saved && <p className="flex items-center gap-1.5 text-xs font-semibold text-[#32845d]"><Check size={15} /> Registro guardado correctamente.</p>}{error && <p className="text-xs font-semibold text-[#b42318]">{error}</p>}</div><div className="flex justify-end gap-2"><button type="button" disabled={sectionIndex === 0 || saving} onClick={() => setSectionIndex((index) => index - 1)} className="inline-flex items-center gap-1 rounded-lg border border-line bg-card px-3 py-2 text-xs font-semibold text-ink-2 disabled:cursor-not-allowed disabled:opacity-40"><ChevronLeft size={14} /> Anterior</button>{sectionIndex < SPE_SECTIONS.length - 1 ? <button type="button" disabled={saving} onClick={() => setSectionIndex((index) => index + 1)} className="inline-flex items-center gap-1 rounded-lg bg-maroon px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-dark disabled:opacity-50">Siguiente <ChevronRight size={14} /></button> : <button type="submit" disabled={saving} className="inline-flex items-center gap-2 rounded-lg bg-maroon px-4 py-2 text-xs font-semibold text-white hover:bg-maroon-dark disabled:opacity-50"><Save size={14} /> {saving ? 'Guardando...' : 'Guardar registro'}</button>}</div></footer>
           </form>

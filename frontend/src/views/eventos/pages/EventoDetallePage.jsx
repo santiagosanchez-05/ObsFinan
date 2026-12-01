@@ -45,7 +45,7 @@ export default function EventoDetallePage() {
         setErrorEliminar(data.error || 'No se pudo eliminar el evento');
         return;
       }
-      navigate('/eventos', { replace: true });
+      navigate('/eventos', { replace: true, state: { mensajeExito: 'Evento eliminado correctamente.' } });
     } catch {
       setErrorEliminar('No se pudo conectar con el servidor. Intenta de nuevo.');
     }

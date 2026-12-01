@@ -675,7 +675,7 @@ export default function PostulantesPage() {
                                   Rechazar
                                 </button>
                               </>
-                            ) : (
+                            ) : null}
                               <button
                                 type="button"
                                 onClick={() => setSelected(p)}
@@ -683,7 +683,6 @@ export default function PostulantesPage() {
                               >
                                 Ver detalle
                               </button>
-                            )}
                           </div>
                         </td>
                       </tr>
